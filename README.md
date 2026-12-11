@@ -64,10 +64,10 @@ cd CustomerManager
 dotnet run
 ```
 
-Open `http://localhost:5136`. To use another server, change `ConnectionStrings:DefaultConnection` in `appsettings.json`, or override it without editing files:
+Open `http://localhost:5136`. To use another server, change `ConnectionStrings:DefaultConnection` in `appsettings.json`, or override it with an environment variable without editing files:
 
 ```bash
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=...;Database=Clientes2025;..."
+export ConnectionStrings__DefaultConnection="Server=...;Database=Clientes2025;..."
 ```
 
 ## What I changed after the course
