@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Clientes>
+  <Cliente>
+    <Cedula>101110111</Cedula>
+    <Nombre>Valeria</Nombre>
+    <Apellido1>Solano</Apellido1>
+    <Apellido2>Quesada</Apellido2>
+  </Cliente>
+  <Cliente>
+    <Cedula>202220222</Cedula>
+    <Nombre>Andrés</Nombre>
+    <Apellido1>Mora</Apellido1>
+    <Apellido2>Castro</Apellido2>
+  </Cliente>
+  <Cliente>
+    <Cedula>303330333</Cedula>
+    <Nombre>Daniela</Nombre>
+    <Apellido1>Jiménez</Apellido1>
+    <Apellido2>Rojas</Apellido2>
+  </Cliente>
+  <Cliente>
+    <Cedula>404440444</Cedula>
+    <Nombre>Mauricio</Nombre>
+    <Apellido1>Vargas</Apellido1>
+    <Apellido2>Chacón</Apellido2>
+  </Cliente>
+  <Cliente>
+    <Cedula>505550555</Cedula>
+    <Nombre>Sofía</Nombre>
+    <Apellido1>Hernández</Apellido1>
+    <Apellido2>Araya</Apellido2>
+  </Cliente>
+</Clientes>

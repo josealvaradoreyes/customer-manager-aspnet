@@ -1,0 +1,29 @@
+{
+  "herramientas": [
+    {
+      "id_herramienta": 1,
+      "nombre": "Destornillador",
+      "categoría": "Manuales"
+    },
+    {
+      "id_herramienta": 2,
+      "nombre": "Taladro",
+      "categoría": "Eléctricas"
+    },
+    {
+      "id_herramienta": 3,
+      "nombre": "Llave inglesa",
+      "categoría": "Manuales"
+    },
+    {
+      "id_herramienta": 4,
+      "nombre": "Sierra",
+      "categoría": "Eléctricas"
+    },
+    {
+      "id_herramienta": 5,
+      "nombre": "Martillo",
+      "categoría": "Manuales"
+    }
+  ]
+}

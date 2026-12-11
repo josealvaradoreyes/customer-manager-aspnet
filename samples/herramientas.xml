@@ -1,0 +1,27 @@
+<Herramientas>
+  <Herramienta>
+    <id>1</id>
+    <nombre>Martillo</nombre>
+    <categoria>Manual</categoria>
+  </Herramienta>
+  <Herramienta>
+    <id>2</id>
+    <nombre>Taladro</nombre>
+    <categoria>Eléctrica</categoria>
+  </Herramienta>
+  <Herramienta>
+    <id>3</id>
+    <nombre>Sierra</nombre>
+    <categoria>Eléctrica</categoria>
+  </Herramienta>
+  <Herramienta>
+    <id>4</id>
+    <nombre>Destornillador</nombre>
+    <categoria>Manual</categoria>
+  </Herramienta>
+  <Herramienta>
+    <id>5</id>
+    <nombre>Llave inglesa</nombre>
+    <categoria>Manual</categoria>
+  </Herramienta>
+</Herramientas>
