@@ -1,0 +1,200 @@
+@{
+    ViewData["Title"] = "Visor XML";
+}
+
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <!-- Card de carga de archivo -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <h3 class="mb-3 text-primary">Cargar archivo XML dinámicamente</h3>
+                    <p class="text-muted mb-4">
+                        Selecciona un archivo <code>.xml</code>. La tabla se construirá automáticamente
+                        detectando los encabezados a partir de las claves presentes en los objetos.
+                    </p>
+
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-6">
+                            <input id="fileInputXml" type="file" class="form-control" accept=".xml,text/xml,application/xml" />
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <button id="clearBtnXml" class="btn btn-outline-secondary">Limpiar</button>
+                        </div>
+                    </div>
+
+                    <div id="fileInfoXml" class="small text-muted mt-2"></div>
+                    <div id="alertXml" class="alert alert-danger d-none mt-3"></div>
+                </div>
+            </div>
+
+            <!-- Card de resultados -->
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">Resultado</h5>
+                        <span id="rowCountXml" class="badge bg-info d-none"></span>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="resultTableXml" class="table table-striped table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr id="encXml"></tr>
+                            </thead>
+                            <tbody id="bodyXml"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+    // Referencias rápidas a los elementos
+    var input = document.getElementById("fileInputXml");
+    var clearBtn = document.getElementById("clearBtnXml");
+    var info = document.getElementById("fileInfoXml");
+    var headRow = document.getElementById("encXml");
+    var bodyTable = document.getElementById("bodyXml");
+    var rowCount = document.getElementById("rowCountXml");
+
+    // Muestra alerta usando SweetAlert
+    function showAlert(message) {
+        Swal.fire({
+            icon: "error",
+            title: "Error",
+            text: message
+        });
+    }
+
+    // Limpia tabla e info
+    function clearAll() {
+        input.value = "";
+        info.textContent = "";
+        headRow.innerHTML = "";
+        bodyTable.innerHTML = "";
+        rowCount.classList.add("d-none");
+        rowCount.textContent = "";
+    }
+
+    // Construye encabezados a partir del primer "registro"
+    function buildHeaders(firstNode) {
+        headRow.innerHTML = "";
+        for (var i = 0; i < firstNode.children.length; i++) {
+            var th = document.createElement("th");
+            th.textContent = firstNode.children[i].tagName;
+            headRow.appendChild(th);
+        }
+    }
+
+    // Agrega filas para cada "registro"
+    function buildRows(nodes) {
+        bodyTable.innerHTML = "";
+        var total = 0;
+
+        for (var i = 0; i < nodes.length; i++) {
+            var node = nodes[i];
+            if (!node || !node.children || node.children.length === 0) continue;
+
+            var tr = document.createElement("tr");
+            for (var j = 0; j < node.children.length; j++) {
+                var td = document.createElement("td");
+                td.textContent = (node.children[j].textContent || "").trim();
+                tr.appendChild(td);
+            }
+            bodyTable.appendChild(tr);
+            total++;
+        }
+
+        if (total > 0) {
+            rowCount.classList.remove("d-none");
+            rowCount.textContent = total + " fila(s)";
+        } else {
+            rowCount.classList.add("d-none");
+            rowCount.textContent = "";
+        }
+    }
+
+    // Detecta el "nivel" de registros en el XML
+    function getRecords(root) {
+        if (!root) return [];
+        if (root.children && root.children.length > 0) {
+            var firstChild = root.children[0];
+            if (firstChild && firstChild.children && firstChild.children.length > 0) {
+                var tag = firstChild.tagName;
+                return root.getElementsByTagName(tag);
+            } else {
+                return root.children;
+            }
+        }
+        return [];
+    }
+
+    // Procesa el archivo XML
+    function processXmlFile(file) {
+        var name = (file && file.name) ? file.name.toLowerCase() : "";
+        if (!(name.endsWith(".xml"))) {
+            showAlert("Por favor seleccione un archivo con extensión .xml");
+            return;
+        }
+
+        var reader = new FileReader();
+        reader.onload = function (e) {
+            var text = e.target.result || "";
+            var parser = new DOMParser();
+            var xmlDoc = parser.parseFromString(text, "text/xml");
+
+            var parseError = xmlDoc.getElementsByTagName("parsererror");
+            if (parseError && parseError.length > 0) {
+                showAlert("El archivo no parece ser un XML válido.");
+                return;
+            }
+
+            info.textContent = "Archivo: " + file.name + " (" + file.size + " bytes)";
+            var root = xmlDoc.documentElement;
+            var records = getRecords(root);
+
+            if (!records || records.length === 0) {
+                showAlert("No se encontraron registros en el XML (estructura no reconocida).");
+                headRow.innerHTML = "";
+                bodyTable.innerHTML = "";
+                rowCount.classList.add("d-none");
+                rowCount.textContent = "";
+                return;
+            }
+
+            buildHeaders(records[0]);
+            buildRows(records);
+        };
+
+        reader.onerror = function () {
+            showAlert("No se pudo leer el archivo.");
+        };
+
+        reader.readAsText(file);
+    }
+
+    // Eventos
+    input.addEventListener("change", function () {
+        clearTableOnly();
+        var files = input.files;
+        if (!files || !files[0]) {
+            showAlert("Seleccione un archivo XML primero.");
+            return;
+        }
+        processXmlFile(files[0]);
+    });
+
+    function clearTableOnly() {
+        headRow.innerHTML = "";
+        bodyTable.innerHTML = "";
+        rowCount.classList.add("d-none");
+        rowCount.textContent = "";
+    }
+
+    clearBtn.addEventListener("click", function () {
+        clearAll();
+    });
+</script>
+

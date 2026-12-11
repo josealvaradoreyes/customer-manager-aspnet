@@ -1,0 +1,152 @@
+@{
+    ViewData["Title"] = "Calculadora";
+}
+
+<h1 class="h3 text-center text-primary fw-bold mb-4">Calculadora</h1>
+
+<div class="d-flex justify-content-center">
+    <div class="card shadow-lg calc">
+        <div class="card-body bg-light rounded-3">
+            <input id="pantalla" class="form-control mb-3 text-end calc-pantalla" type="text" readonly aria-label="Pantalla" />
+
+            <div class="row g-2">
+                <div class="col-3"><button class="btn btn-outline-danger w-100 py-3 fs-5" data-accion="limpiar">C</button></div>
+                <div class="col-3"><button class="btn btn-outline-secondary w-100 py-3 fs-5" data-accion="borrar" aria-label="Borrar">⌫</button></div>
+                <div class="col-3"><button class="btn w-100 py-3 fs-5 op op-dividir" data-valor="/">÷</button></div>
+                <div class="col-3"><button class="btn w-100 py-3 fs-5 op op-multiplicar" data-valor="*">×</button></div>
+
+                <div class="col-3"><button class="btn btn-outline-secondary w-100 py-3 fs-5" data-valor="7">7</button></div>
+                <div class="col-3"><button class="btn btn-outline-secondary w-100 py-3 fs-5" data-valor="8">8</button></div>
+                <div class="col-3"><button class="btn btn-outline-secondary w-100 py-3 fs-5" data-valor="9">9</button></div>
+                <div class="col-3"><button class="btn w-100 py-3 fs-5 op op-resta" data-valor="-">−</button></div>
+
+                <div class="col-3"><button class="btn btn-outline-secondary w-100 py-3 fs-5" data-valor="4">4</button></div>
+                <div class="col-3"><button class="btn btn-outline-secondary w-100 py-3 fs-5" data-valor="5">5</button></div>
+                <div class="col-3"><button class="btn btn-outline-secondary w-100 py-3 fs-5" data-valor="6">6</button></div>
+                <div class="col-3"><button class="btn w-100 py-3 fs-5 op op-suma" data-valor="+">+</button></div>
+
+                <div class="col-3"><button class="btn btn-outline-secondary w-100 py-3 fs-5" data-valor="1">1</button></div>
+                <div class="col-3"><button class="btn btn-outline-secondary w-100 py-3 fs-5" data-valor="2">2</button></div>
+                <div class="col-3"><button class="btn btn-outline-secondary w-100 py-3 fs-5" data-valor="3">3</button></div>
+                <div class="col-3"><button class="btn btn-outline-secondary w-100 py-3 fs-5" data-valor=".">.</button></div>
+
+                <div class="col-6"><button class="btn btn-outline-secondary w-100 py-3 fs-5" data-valor="0">0</button></div>
+                <div class="col-6"><button class="btn btn-primary w-100 py-3 fs-5" data-accion="calcular">=</button></div>
+            </div>
+            <p class="small text-muted mt-3 mb-0 text-center">
+                El resultado se colorea según la operación: suma verde, resta amarilla, multiplicación azul y división roja.
+                También funciona con el teclado.
+            </p>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (() => {
+            const pantalla = document.getElementById("pantalla");
+            const OPERADORES = "+-*/";
+            const CLASES = ["res-suma", "res-resta", "res-multiplicar", "res-dividir"];
+
+            class DivisionEntreCero extends Error {}
+
+            // Convierte "12.5+3*-2" en tokens: números y operadores (admite signo negativo unario).
+            function tokenizar(expr) {
+                const tokens = [];
+                let i = 0;
+                while (i < expr.length) {
+                    const c = expr[i];
+                    const esUnario = c === "-" && (tokens.length === 0 || typeof tokens[tokens.length - 1] === "string");
+                    if (/[0-9.]/.test(c) || esUnario) {
+                        let j = i + 1;
+                        while (j < expr.length && /[0-9.]/.test(expr[j])) j++;
+                        const texto = expr.slice(i, j);
+                        if (!/^-?(\d+\.?\d*|\.\d+)$/.test(texto)) throw new Error("Número inválido");
+                        tokens.push(parseFloat(texto));
+                        i = j;
+                    } else if (OPERADORES.includes(c)) {
+                        if (tokens.length === 0 || typeof tokens[tokens.length - 1] === "string") throw new Error("Operador mal ubicado");
+                        tokens.push(c);
+                        i++;
+                    } else {
+                        throw new Error("Carácter inválido");
+                    }
+                }
+                if (tokens.length === 0 || typeof tokens[tokens.length - 1] === "string") throw new Error("Expresión incompleta");
+                return tokens;
+            }
+
+            // Evalúa respetando la precedencia: primero * y /, luego + y −. Sin eval().
+            function evaluar(tokens) {
+                const pila = [tokens[0]];
+                for (let k = 1; k < tokens.length; k += 2) {
+                    const op = tokens[k], n = tokens[k + 1];
+                    if (op === "*") pila.push(pila.pop() * n);
+                    else if (op === "/") {
+                        if (n === 0) throw new DivisionEntreCero();
+                        pila.push(pila.pop() / n);
+                    }
+                    else pila.push(op, n);
+                }
+                let total = pila[0];
+                for (let k = 1; k < pila.length; k += 2) total = pila[k] === "+" ? total + pila[k + 1] : total - pila[k + 1];
+                return Math.round(total * 1e10) / 1e10; // evita resultados como 0.30000000000000004
+            }
+
+            // Color según la operación de mayor precedencia usada
+            function claseResultado(tokens) {
+                const ops = tokens.filter(t => typeof t === "string");
+                if (ops.includes("/")) return "res-dividir";
+                if (ops.includes("*")) return "res-multiplicar";
+                if (ops.includes("-")) return "res-resta";
+                if (ops.includes("+")) return "res-suma";
+                return null;
+            }
+
+            function quitarColor() { pantalla.classList.remove(...CLASES); }
+
+            function agregar(valor) {
+                quitarColor();
+                pantalla.value += valor;
+            }
+
+            function calcular() {
+                if (!pantalla.value) return;
+                try {
+                    const tokens = tokenizar(pantalla.value);
+                    const resultado = evaluar(tokens);
+                    quitarColor();
+                    pantalla.value = resultado;
+                    const clase = claseResultado(tokens);
+                    if (clase) pantalla.classList.add(clase);
+                } catch (e) {
+                    quitarColor();
+                    if (e instanceof DivisionEntreCero) {
+                        Swal.fire({ icon: "error", title: "División entre cero", text: "No se puede dividir entre 0. Intente de nuevo." });
+                    } else {
+                        Swal.fire({ icon: "warning", title: "Expresión inválida", text: "Revise la operación ingresada." });
+                    }
+                    pantalla.value = "";
+                }
+            }
+
+            document.querySelectorAll(".calc button").forEach(b => b.addEventListener("click", () => {
+                const accion = b.dataset.accion;
+                if (accion === "limpiar") { quitarColor(); pantalla.value = ""; }
+                else if (accion === "borrar") { quitarColor(); pantalla.value = pantalla.value.slice(0, -1); }
+                else if (accion === "calcular") calcular();
+                else agregar(b.dataset.valor);
+            }));
+
+            document.addEventListener("keydown", e => {
+                if (/^[0-9.+\-*/]$/.test(e.key)) agregar(e.key);
+                else if (e.key === "Enter" || e.key === "=") { e.preventDefault(); calcular(); }
+                else if (e.key === "Backspace") { quitarColor(); pantalla.value = pantalla.value.slice(0, -1); }
+                else if (e.key === "Escape") { quitarColor(); pantalla.value = ""; }
+            });
+
+            // Exponer para pruebas automatizadas
+            window.__calc = { tokenizar, evaluar };
+        })();
+    </script>
+}

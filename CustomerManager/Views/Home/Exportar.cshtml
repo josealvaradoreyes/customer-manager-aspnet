@@ -1,0 +1,37 @@
+@{
+    ViewData["Title"] = "Exportar";
+}
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <h1 class="h3 text-primary fw-bold mb-1">Exportar clientes</h1>
+        <p class="text-muted">Genera un archivo con todos los clientes registrados. La exportación no modifica la base de datos.</p>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-filetype-xml fs-1 text-warning"></i>
+                        <h5 class="mt-2">XML</h5>
+                        <p class="small text-muted">Archivo <code>clientes_AAAAMMDD.xml</code></p>
+                        <a class="btn btn-success" asp-controller="Clientes" asp-action="ExportarXml">
+                            <i class="bi bi-download"></i> Descargar XML
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card shadow-sm h-100">
+                    <div class="card-body text-center p-4">
+                        <i class="bi bi-filetype-json fs-1 text-info"></i>
+                        <h5 class="mt-2">JSON</h5>
+                        <p class="small text-muted">Archivo <code>clientes_AAAAMMDD.json</code></p>
+                        <a class="btn btn-success" asp-controller="Clientes" asp-action="ExportarJson">
+                            <i class="bi bi-download"></i> Descargar JSON
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

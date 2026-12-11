@@ -1,0 +1,47 @@
+@{
+    ViewData["Title"] = "Inicio";
+}
+
+<div class="py-4 text-center">
+    <h1 class="display-6 fw-bold">Gestión de clientes</h1>
+    <p class="lead text-muted">Registra, consulta, exporta e importa datos de clientes.</p>
+</div>
+
+<div class="row g-4">
+    <div class="col-md-6 col-lg-3">
+        <a class="card h-100 shadow-sm text-decoration-none" asp-controller="Clientes" asp-action="Index">
+            <div class="card-body">
+                <i class="bi bi-person-lines-fill fs-2 text-primary"></i>
+                <h5 class="mt-2 text-body">Clientes</h5>
+                <p class="text-muted small mb-0">CRUD completo sobre SQL Server; el registro se guarda con AJAX.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <a class="card h-100 shadow-sm text-decoration-none" asp-controller="Home" asp-action="Exportar">
+            <div class="card-body">
+                <i class="bi bi-download fs-2 text-success"></i>
+                <h5 class="mt-2 text-body">Exportar</h5>
+                <p class="text-muted small mb-0">Descarga todos los clientes en XML o JSON.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <a class="card h-100 shadow-sm text-decoration-none" asp-controller="Home" asp-action="VisorXml">
+            <div class="card-body">
+                <i class="bi bi-filetype-xml fs-2 text-warning"></i>
+                <h5 class="mt-2 text-body">Visor XML</h5>
+                <p class="text-muted small mb-0">Carga cualquier XML y genera la tabla con sus columnas automáticamente.</p>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-lg-3">
+        <a class="card h-100 shadow-sm text-decoration-none" asp-controller="Home" asp-action="VisorJson">
+            <div class="card-body">
+                <i class="bi bi-filetype-json fs-2 text-info"></i>
+                <h5 class="mt-2 text-body">Visor JSON</h5>
+                <p class="text-muted small mb-0">Carga un JSON (arreglo u objeto) y lo muestra como tabla.</p>
+            </div>
+        </a>
+    </div>
+</div>

@@ -1,0 +1,239 @@
+@{
+    ViewData["Title"] = "Visor JSON";
+}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+
+            <!-- Card de carga de archivo -->
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body">
+                    <h3 class="mb-3 text-primary">Cargar archivo JSON dinámicamente</h3>
+                    <p class="text-muted mb-4">
+                        Selecciona un archivo <code>.json</code>. La tabla se construirá automáticamente
+                        detectando los encabezados a partir de las claves presentes en los objetos.
+                    </p>
+
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-6">
+                            <input id="fileInputJson" type="file" class="form-control" accept=".json,application/json" />
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <button id="clearBtnJson" class="btn btn-outline-secondary">Limpiar</button>
+                        </div>
+                    </div>
+
+                    <div id="fileInfoJson" class="small text-muted mt-2"></div>
+                    <div id="alertJson" class="alert alert-danger d-none mt-3"></div>
+                </div>
+            </div>
+
+            <!-- Card de resultados -->
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="mb-0">Resultado</h5>
+                        <span id="rowCountJson" class="badge bg-info d-none"></span>
+                    </div>
+                    <div class="table-responsive">
+                        <table id="resultTableJson" class="table table-striped table-bordered align-middle">
+                            <thead class="table-light">
+                                <tr id="encJson"></tr>
+                            </thead>
+                            <tbody id="bodyJson"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+    // Referencias a elementos 
+    var input = document.getElementById("fileInputJson");
+    var clearBtn = document.getElementById("clearBtnJson");
+    var info = document.getElementById("fileInfoJson");
+    var alertBox = document.getElementById("alertJson");
+    var headRow = document.getElementById("encJson");
+    var bodyTable = document.getElementById("bodyJson");
+    var rowCount = document.getElementById("rowCountJson");
+
+    function hideAlert() {
+        alertBox.textContent = "";
+        alertBox.classList.add("d-none");
+    }
+
+    function clearAll() {
+        input.value = "";
+        info.textContent = "";
+        headRow.innerHTML = "";
+        bodyTable.innerHTML = "";
+        rowCount.classList.add("d-none");
+        rowCount.textContent = "";
+        hideAlert();
+    }
+
+    
+    // - Si es array => usarlo
+    // - Si es objeto con un array adentro => usar el PRIMER array 
+    // - Si es objeto simple => convertirlo a array de 1 elemento
+    function getRowsFromJson(data) {
+        if (Array.isArray(data)) {
+            return data;
+        } else if (data && typeof data === "object") {
+            for (var k in data) {
+                if (Array.isArray(data[k])) {
+                    return data[k];
+                }
+            }
+            return [data];
+        } else {
+            return [];
+        }
+    }
+
+    // Encabezados = claves del primer objeto
+    function buildHeadersFromObject(obj) {
+        headRow.innerHTML = "";
+        var keys = [];
+        for (var k in obj) {
+            keys.push(k);
+        }
+        for (var i = 0; i < keys.length; i++) {
+            var th = document.createElement("th");
+            th.textContent = keys[i];
+            headRow.appendChild(th);
+        }
+        return keys; // devolvemos el orden de columnas
+    }
+
+    // Construye filas usando el orden de columnas
+    function buildRowsFromArray(arr, columns) {
+        bodyTable.innerHTML = "";
+        var total = 0;
+
+        for (var i = 0; i < arr.length; i++) {
+            var item = arr[i];
+            if (!item || typeof item !== "object") continue;
+
+            var tr = document.createElement("tr");
+            for (var j = 0; j < columns.length; j++) {
+                var key = columns[j];
+                var val = item[key];
+
+                // Si es objeto/array anidado, lo mostramos como texto simple
+                if (val && typeof val === "object") {
+                    try {
+                        val = JSON.stringify(val);
+                    } catch (e) {
+                        val = "[obj]";
+                    }
+                }
+
+                var td = document.createElement("td");
+                td.textContent = (val === undefined || val === null) ? "" : String(val);
+                tr.appendChild(td);
+            }
+            bodyTable.appendChild(tr);
+            total++;
+        }
+
+        if (total > 0) {
+            rowCount.classList.remove("d-none");
+            rowCount.textContent = total + " fila(s)";
+        } else {
+            rowCount.classList.add("d-none");
+            rowCount.textContent = "";
+        }
+    }
+
+    function processJsonFile(file) {
+        hideAlert();
+
+        var name = (file && file.name) ? file.name.toLowerCase() : "";
+        if (!(name.endsWith(".json"))) {
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "Seleccione un archivo JSON"
+            });
+            return;
+        }
+
+        var reader = new FileReader();
+        reader.onload = function(e) {
+            var text = e.target.result || "";
+            var data;
+
+            try {
+                data = JSON.parse(text);
+            } catch (err) {
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: "Archivo JSON inválido"
+                });
+                return;
+            }
+
+            info.textContent = "Archivo: " + file.name + " (" + file.size + " bytes)";
+
+            var rows = getRowsFromJson(data);
+            if (!rows || rows.length === 0) {
+                headRow.innerHTML = "";
+                bodyTable.innerHTML = "";
+                rowCount.classList.add("d-none");
+                rowCount.textContent = "";
+                Swal.fire({
+                    icon: "error",
+                    title: "Error",
+                    text: "Archivo sin datos o sin estructura reconocible"
+                });
+                return;
+            }
+
+            // Encabezados del primer objeto
+            var columns = buildHeadersFromObject(rows[0]);
+
+            // Filas
+            buildRowsFromArray(rows, columns);
+        };
+
+        reader.onerror = function() {
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "No se pudo leer el archivo"
+            });
+        };
+
+        reader.readAsText(file);
+    }
+
+    input.addEventListener("change", function () {
+        // Limpiar tabla (pero no todo el estado)
+        headRow.innerHTML = "";
+        bodyTable.innerHTML = "";
+        rowCount.classList.add("d-none");
+        rowCount.textContent = "";
+        hideAlert();
+
+        var files = input.files;
+        if (!files || !files[0]) {
+            Swal.fire({
+                icon: "error",
+                title: "Error",
+                text: "Primero seleccione un archivo JSON"
+            });
+            return;
+        }
+        processJsonFile(files[0]);
+    });
+
+    clearBtn.addEventListener("click", function () {
+        clearAll();
+    });
+</script>
+
+
