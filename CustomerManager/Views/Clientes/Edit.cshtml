@@ -1,0 +1,68 @@
+﻿@model Cliente
+
+@{
+    ViewData["Title"] = "Editar cliente";
+}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card border-warning shadow">
+                <div class="card-header bg-warning text-white text-center">
+                    <h4 class="mb-0">Editar Cliente</h4>
+                </div>
+
+                <div class="card-body bg-light">
+                    <form asp-action="Edit">
+                        <div class="form-group row mb-3">
+                            <label class="col-sm-4 col-form-label text-end">Cédula:</label>
+                            <div class="col-sm-8">
+                                <input asp-for="Cedula" class="form-control" readonly />
+                                <span asp-validation-for="Cedula" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row mb-3">
+                            <label class="col-sm-4 col-form-label text-end">Nombre:</label>
+                            <div class="col-sm-8">
+                                <input asp-for="Nombre" class="form-control" />
+                                <span asp-validation-for="Nombre" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row mb-3">
+                            <label class="col-sm-4 col-form-label text-end">Primer Apellido:</label>
+                            <div class="col-sm-8">
+                                <input asp-for="Apellido1" class="form-control" />
+                                <span asp-validation-for="Apellido1" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="form-group row mb-4">
+                            <label class="col-sm-4 col-form-label text-end">Segundo Apellido:</label>
+                            <div class="col-sm-8">
+                                <input asp-for="Apellido2" class="form-control" />
+                                <span asp-validation-for="Apellido2" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="text-end">
+                            <button type="submit" class="btn btn-warning">Guardar Cambios</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="card-footer text-center">
+                    <a asp-action="Index" class="btn btn-outline-secondary">Volver a la lista</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

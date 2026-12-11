@@ -1,0 +1,99 @@
+@model Cliente
+
+@{
+    ViewData["Title"] = "Nuevo cliente";
+}
+
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-6">
+        <div class="card border-primary shadow">
+            <div class="card-header bg-primary text-white text-center">
+                <h4 class="mb-0">Registrar cliente</h4>
+            </div>
+
+            <div class="card-body bg-light">
+                <form id="formCliente" novalidate>
+                    @Html.AntiForgeryToken()
+
+                    <div class="row mb-3">
+                        <label asp-for="Cedula" class="col-sm-4 col-form-label text-sm-end"></label>
+                        <div class="col-sm-8">
+                            <input asp-for="Cedula" class="form-control" inputmode="numeric" pattern="[0-9]{1,9}" maxlength="9" required />
+                            <div class="form-text">Solo números, sin guiones.</div>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <label asp-for="Nombre" class="col-sm-4 col-form-label text-sm-end"></label>
+                        <div class="col-sm-8"><input asp-for="Nombre" class="form-control" maxlength="100" required /></div>
+                    </div>
+                    <div class="row mb-3">
+                        <label asp-for="Apellido1" class="col-sm-4 col-form-label text-sm-end"></label>
+                        <div class="col-sm-8"><input asp-for="Apellido1" class="form-control" maxlength="100" required /></div>
+                    </div>
+                    <div class="row mb-4">
+                        <label asp-for="Apellido2" class="col-sm-4 col-form-label text-sm-end"></label>
+                        <div class="col-sm-8"><input asp-for="Apellido2" class="form-control" maxlength="100" required /></div>
+                    </div>
+
+                    <div class="text-end">
+                        <button type="submit" id="btnGuardar" class="btn btn-success">
+                            <i class="bi bi-floppy"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card-footer text-center">
+                <a asp-action="Index" class="btn btn-outline-secondary">Volver a la lista</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Solo dígitos en la cédula
+        const cedula = document.getElementById("Cedula");
+        cedula.addEventListener("input", () => { cedula.value = cedula.value.replace(/\D/g, "").slice(0, 9); });
+
+        document.getElementById("formCliente").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            if (!form.checkValidity()) {
+                form.classList.add("was-validated");
+                return;
+            }
+
+            const cliente = {
+                cedula: Number(cedula.value),
+                nombre: document.getElementById("Nombre").value.trim(),
+                apellido1: document.getElementById("Apellido1").value.trim(),
+                apellido2: document.getElementById("Apellido2").value.trim()
+            };
+            const token = form.querySelector('input[name="__RequestVerificationToken"]').value;
+            const boton = document.getElementById("btnGuardar");
+            boton.disabled = true;
+
+            try {
+                // Guardado asíncrono (AJAX) sin recargar la página
+                const respuesta = await fetch('@Url.Action("CreateAjax", "Clientes")', {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json", "RequestVerificationToken": token },
+                    body: JSON.stringify(cliente)
+                });
+                const datos = await respuesta.json();
+
+                if (respuesta.ok && datos.ok) {
+                    await Swal.fire({ icon: "success", title: "Registro exitoso", text: datos.mensaje });
+                    window.location.href = '@Url.Action("Index", "Clientes")';
+                } else {
+                    Swal.fire({ icon: "error", title: "No se pudo guardar", text: datos.mensaje || "Revise los datos e intente de nuevo." });
+                }
+            } catch {
+                Swal.fire({ icon: "error", title: "Error de conexión", text: "No se pudo contactar al servidor." });
+            } finally {
+                boton.disabled = false;
+            }
+        });
+    </script>
+}
