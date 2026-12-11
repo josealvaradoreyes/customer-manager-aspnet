@@ -78,7 +78,6 @@ export ConnectionStrings__DefaultConnection="Server=...;Database=Clientes2025;..
 - Rewrote the calculator without `eval()` and fixed division-by-zero detection (the old check also blocked valid operations like `8/0.5`).
 - Made the SQL script match the entity model so the project runs from a clean clone.
 
-## Team
+## Author
 
-José Daniel Alvarado Reyes, José Andrés Jiménez Valerio, Fabián Alemán Madriz and Brayan Lazo Moran.
-Course professor: Luis Delgado Durán.
+José Daniel Alvarado Reyes · Information Systems Engineering, Universidad Internacional de las Américas (Costa Rica).
